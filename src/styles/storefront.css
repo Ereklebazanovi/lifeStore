@@ -220,14 +220,16 @@
 }
 
 .black-friday-hero {
+  --black-friday-ink: #211f1c;
   display: grid;
   grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
   overflow: hidden;
   min-height: clamp(21rem, 34vw, 27rem);
   margin-top: clamp(1rem, 2.3vw, 1.85rem);
+  border-top: 5px solid var(--black-friday-ink);
   border-radius: 20px;
   background: #fff0ae;
-  color: #173c31;
+  color: var(--black-friday-ink);
 }
 .black-friday-hero-copy {
   align-self: center;
@@ -250,7 +252,11 @@
   gap: .65rem;
   margin-top: 1.4rem;
   min-height: 48px;
+  background: var(--black-friday-ink);
+  color: #fff8e5;
 }
+.black-friday-hero .store-button:hover { background: #3d3830; }
+.black-friday-hero .store-button:focus-visible { outline-color: var(--black-friday-ink); }
 .black-friday-hero .store-button svg { flex: none; }
 .black-friday-hero-photo {
   position: relative;
