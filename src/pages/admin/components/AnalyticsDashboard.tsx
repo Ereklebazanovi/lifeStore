@@ -247,7 +247,7 @@ const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({ orders }) => {
               comparisonPrefix={comparison?.prefix}
             />
 
-            <SmsConsentStats orders={filteredOrders} dateRange={dateRange} />
+            <SmsConsentStats />
 
             {/* Revenue Bar Chart — full width */}
             <RevenueChart orders={filteredOrders} dateRange={dateRange} />
