@@ -15,6 +15,16 @@ interface SmsConsentStatsProps {
 
 const percent = (part: number, total: number) => (total ? Math.round((part / total) * 100) : 0);
 
+// თანხმობის კითხვა 2026-11-14-ს ჩაირთო: მანამდე გატარებულ შეკვეთებში კითხვა არ არსებობდა და დაფარვაში არ ითვლება
+const SMS_CONSENT_START = new Date(2026, 10, 14);
+const toDate = (value: unknown): Date => {
+  if (value instanceof Date) return value;
+  if (value && typeof value === "object" && "seconds" in value) return new Date((value as { seconds: number }).seconds * 1000);
+  return new Date(value as string | number);
+};
+// ხელით შეკვეთის რეალური შეყვანის დრო (enteredAt); ძველებს — გაყიდვის თარიღი
+const enteredDate = (order: Order): Date => toDate(order.enteredAt ?? order.createdAt);
+
 const SmsConsentStats: React.FC<SmsConsentStatsProps> = ({ orders, dateRange }) => {
   const [consents, setConsents] = useState<SmsConsent[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -44,7 +54,7 @@ const SmsConsentStats: React.FC<SmsConsentStatsProps> = ({ orders, dateRange }) 
     // ხელით გატარებული = ყველა წყარო საიტის გარდა (ძველ საიტის შეკვეთებს source შეიძლება არ ჰქონდეს)
     const manualPhones = new Set(
       orders
-        .filter((o) => o.source && o.source !== "website")
+        .filter((o) => o.source && o.source !== "website" && enteredDate(o) >= SMS_CONSENT_START)
         .map((o) => o.customerInfo?.phone)
         .filter(Boolean)
     );
@@ -92,14 +102,14 @@ const SmsConsentStats: React.FC<SmsConsentStatsProps> = ({ orders, dateRange }) 
             ))}
           </dl>
           <p className="mt-4 text-sm text-gray-700">
-            ჰკითხეს <strong>{stats.manualAsked}</strong> / ხელით გატარებულიდან{" "}
+            ჰკითხეს <strong>{stats.manualAsked}</strong> / 14 ნოემბრიდან ხელით გატარებულიდან{" "}
             <strong>{stats.manualTotal}</strong>
             {stats.manualTotal > 0 && (
               <span className="text-gray-400"> ({percent(stats.manualAsked, stats.manualTotal)}%)</span>
             )}
           </p>
           <p className="mt-1 text-xs text-gray-400">
-            ერთი ნომერი = ერთი მყიდველი. ზედა ციფრები პირველი კითხვის დღით ითვლება.
+            ერთი ნომერი = ერთი მყიდველი. ზედა ციფრები პირველი კითხვის დღით ითვლება; ქვედა — მხოლოდ 14 ნოემბრიდან (როცა კითხვა დაიწყო) გატარებული შეკვეთები.
           </p>
         </>
       )}
